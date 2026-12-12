@@ -252,11 +252,8 @@ class LyricsMediaService : MediaBrowserServiceCompat() {
     override fun onGetRoot(clientPackageName: String, clientUid: Int, rootHints: Bundle?) = BrowserRoot("root", null)
 
     override fun onLoadChildren(parentId: String, result: Result<MutableList<MediaBrowserCompat.MediaItem>>) {
-        val item = MediaBrowserCompat.MediaItem(
-            MediaDescriptionCompat.Builder().setMediaId("lyrics").setTitle("Live lyrics").build(),
-            MediaBrowserCompat.MediaItem.FLAG_PLAYABLE,
-        )
-        result.sendResult(mutableListOf(item))
+        // Empty on purpose: any item here would show up on Android Auto's "recommendations" card.
+        result.sendResult(mutableListOf())
     }
 
     override fun onDestroy() {
