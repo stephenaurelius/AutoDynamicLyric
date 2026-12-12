@@ -98,6 +98,7 @@ class LyricsMediaService : MediaBrowserServiceCompat() {
 
     private suspend fun updateColors(bitmap: Bitmap?) {
         AppState.publishArt(bitmap)
+        lastKey = ""
         if (bitmap == null) { AppState.publishColors(AppState.DEFAULT_COLORS); return }
         val colors = withContext(Dispatchers.Default) {
             val p = Palette.from(bitmap).maximumColorCount(16).generate()
@@ -174,6 +175,12 @@ class LyricsMediaService : MediaBrowserServiceCompat() {
                 .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE, d.title)
                 .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, d.artist)
                 .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, monitor.track.value?.durationMs ?: -1L)
+                .apply {
+                    AppState.art.value?.let {
+                        putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, it)
+                        putBitmap(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON, it)
+                    }
+                }
                 .build()
         )
     }
