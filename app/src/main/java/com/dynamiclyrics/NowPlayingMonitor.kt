@@ -145,8 +145,13 @@ class NowPlayingMonitor(private val context: Context) {
 
     private fun publishPlayback() {
         val s = controller?.playbackState
+        val st = s?.state
+        // Between songs players report buffering/skipping; treat that as still playing so the car view isn't dropped.
+        val transitional = st == PlaybackState.STATE_BUFFERING || st == PlaybackState.STATE_CONNECTING ||
+            st == PlaybackState.STATE_SKIPPING_TO_NEXT || st == PlaybackState.STATE_SKIPPING_TO_PREVIOUS ||
+            st == PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM
         _playback.value = if (s == null) Playback() else Playback(
-            playing = s.state == PlaybackState.STATE_PLAYING,
+            playing = st == PlaybackState.STATE_PLAYING || transitional,
             positionMs = s.position.coerceAtLeast(0),
             updateTimeMs = s.lastPositionUpdateTime,
             speed = if (s.playbackSpeed == 0f) 1f else s.playbackSpeed,

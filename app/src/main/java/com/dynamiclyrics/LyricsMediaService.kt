@@ -76,6 +76,9 @@ class LyricsMediaService : MediaBrowserServiceCompat() {
 
     private fun onTrack(track: Track?) {
         loadJob?.cancel()
+        // Re-assert the session so Android Auto keeps showing this app across song changes.
+        if (!session.isActive) session.isActive = true
+        mirrorPlayback(monitor.playback.value)
         lyrics = null
         lastKey = ""
         lastIndex = Int.MIN_VALUE
