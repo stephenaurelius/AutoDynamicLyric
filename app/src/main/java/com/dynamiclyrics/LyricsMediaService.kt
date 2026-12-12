@@ -80,6 +80,19 @@ class LyricsMediaService : MediaBrowserServiceCompat() {
         // Re-assert the session so Android Auto keeps showing this app across song changes.
         if (!session.isActive) session.isActive = true
         mirrorPlayback(monitor.playback.value)
+        // When the source app changes song, Android Auto promotes it over this app; a fresh state change makes this session the latest again.
+        scope.launch {
+            val p = monitor.playback.value
+            if (p.playing && track != null) {
+                session.setPlaybackState(
+                    PlaybackStateCompat.Builder()
+                        .setState(PlaybackStateCompat.STATE_BUFFERING, p.positionMs, p.speed)
+                        .build()
+                )
+                delay(250)
+                mirrorPlayback(monitor.playback.value)
+            }
+        }
         lyrics = null
         lastKey = ""
         lastIndex = Int.MIN_VALUE
