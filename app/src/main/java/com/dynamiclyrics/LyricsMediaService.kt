@@ -53,6 +53,7 @@ class LyricsMediaService : MediaBrowserServiceCompat() {
             isActive = true
         }
         sessionToken = session.sessionToken
+        goForeground()
         mirrorPlayback(Playback())
         publish(Display("Dynamic Lyrics", "Starting…"))
 
@@ -201,6 +202,38 @@ class LyricsMediaService : MediaBrowserServiceCompat() {
                 .setState(state, p.positionMs, p.speed, p.updateTimeMs)
                 .build()
         )
+    }
+
+    /** Keeps the process alive (OEMs freeze background apps) so lyrics keep flowing across song changes. */
+    private fun goForeground() {
+        try {
+            androidx.core.content.ContextCompat.startForegroundService(
+                this, android.content.Intent(this, LyricsMediaService::class.java)
+            )
+            val nm = getSystemService(android.app.NotificationManager::class.java)
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                nm.createNotificationChannel(
+                    android.app.NotificationChannel("lyrics", "Live lyrics", android.app.NotificationManager.IMPORTANCE_LOW)
+                )
+            }
+            val n = androidx.core.app.NotificationCompat.Builder(this, "lyrics")
+                .setSmallIcon(android.R.drawable.ic_media_play)
+                .setContentTitle("Auto Dynamic Lyric")
+                .setContentText("Lyrics are running")
+                .setOngoing(true)
+                .build()
+            androidx.core.app.ServiceCompat.startForeground(
+                this, 1, n,
+                if (android.os.Build.VERSION.SDK_INT >= 29) android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0,
+            )
+        } catch (e: Exception) {
+            // Starting from the background can be refused; the bound service still works.
+        }
+    }
+
+    override fun onStartCommand(intent: android.content.Intent?, flags: Int, startId: Int): Int {
+        super.onStartCommand(intent, flags, startId)
+        return START_STICKY
     }
 
     override fun onGetRoot(clientPackageName: String, clientUid: Int, rootHints: Bundle?) = BrowserRoot("root", null)
