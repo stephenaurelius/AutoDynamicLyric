@@ -1,5 +1,11 @@
 # Auto Dynamic Lyric for Android Auto
 
+<p align="center"><img src="docs/preview.jpg" alt="
+AutoDynamicLyric
+ preview" width="100%"></p>
+
+<sub>Concept preview illustration of the app.</sub>
+
 Shows time-synced lyrics (like Apple's Dynamic Lyrics) on the Android Auto screen.
 
 Android Auto does not allow third-party custom UI, so this app is a **companion**: it watches whatever
